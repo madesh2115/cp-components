@@ -1,5 +1,261 @@
 import React, { useState, useMemo } from "react";
+import styled from "styled-components";
 import DataTable from "react-data-table-component";
+
+const PageContainer = styled.div`
+  padding: 20px;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+
+  @media (max-width: 768px) {
+    padding: 10px;
+  }
+`;
+
+const StyledCard = styled.div`
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+`;
+
+const CardHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid #dee2e6;
+  background-color: #f1f1f1;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+`;
+
+const CardTitle = styled.h2`
+  margin-bottom: 0;
+  color: #343a40;
+  font-size: 1.8rem;
+
+  @media (max-width: 768px) {
+    font-size: 1.5rem;
+  }
+`;
+
+const ButtonGroup = styled.div`
+  display: flex;
+  gap: 10px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    width: 100%;
+  }
+`;
+
+const ActionButton = styled.button`
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+
+  &:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &.btn-success {
+    background-color: #28a745;
+    &:hover {
+      background-color: #218838;
+    }
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+  }
+`;
+
+const CardBody = styled.div`
+  padding: 15px;
+`;
+
+const NavTabs = styled.ul`
+  display: flex;
+  border-bottom: 1px solid #dee2e6;
+  margin-bottom: 15px;
+
+  @media (max-width: 768px) {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+`;
+
+const NavItem = styled.li`
+  .nav-link {
+    padding: 10px 15px;
+    color: #007bff;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-top-left-radius: 0.25rem;
+    border-top-right-radius: 0.25rem;
+    transition: color 0.3s ease, background-color 0.3s ease,
+      border-color 0.3s ease;
+
+    &:hover {
+      border-color: #e9ecef #e9ecef #dee2e6;
+      background-color: #e9ecef;
+    }
+
+    &.active {
+      color: #495057;
+      background-color: #fff;
+      border-color: #dee2e6 #dee2e6 #fff;
+    }
+
+    @media (max-width: 768px) {
+      width: 100%;
+      text-align: center;
+      border-radius: 0;
+      border-bottom: none;
+    }
+  }
+`;
+
+const FilterRow = styled.div`
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 15px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    width: 100%;
+    align-items: flex-start;
+  }
+`;
+
+const Select = styled.select`
+  padding: 8px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 5px;
+  font-size: 14px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+
+  &:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    outline: none;
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+`;
+
+const FilterButton = styled.button`
+  background-color: #17a2b8; /* info */
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+
+  &:hover {
+    background-color: #138496;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+`;
+
+const DataTableControls = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+  }
+`;
+
+const EntriesPerPage = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  select {
+    padding: 6px 10px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    font-size: 14px;
+  }
+`;
+
+const SearchInputGroup = styled.div`
+  display: flex;
+  align-items: center;
+
+  span {
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-right: none;
+    border-radius: 5px 0 0 5px;
+    background-color: #e9ecef;
+    color: #495057;
+    font-size: 14px;
+  }
+
+  input {
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-left: none;
+    border-radius: 0 5px 5px 0;
+    font-size: 14px;
+    width: 200px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+
+    &:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+      outline: none;
+    }
+
+    @media (max-width: 768px) {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+`;
 
 const StaffAttendance = () => {
   const [activeTab, setActiveTab] = useState("Active");
@@ -72,7 +328,7 @@ const StaffAttendance = () => {
     },
     {
       name: "Action",
-      cell: () => <button className="btn btn-primary btn-sm">View</button>,
+      cell: () => <ActionButton>View</ActionButton>,
       ignoreRowClick: true,
       allowOverflow: true,
       button: true,
@@ -272,91 +528,79 @@ const StaffAttendance = () => {
   };
 
   return (
-    <div className="container-fluid mt-3">
-      <div className="card">
-        <div className="card-header d-flex justify-content-between align-items-center">
-          <h2 className="mb-0">ATTENDANCE ALL</h2>
-          <div>
-            <button className="btn btn-success me-2">
+    <PageContainer>
+      <StyledCard>
+        <CardHeader>
+          <CardTitle>ATTENDANCE ALL</CardTitle>
+          <ButtonGroup>
+            <ActionButton className="btn-success">
               <i className="fas fa-upload"></i> Import
-            </button>
-            <button className="btn btn-primary">
+            </ActionButton>
+            <ActionButton>
               <i className="fas fa-plus"></i> Add New
-            </button>
-          </div>
-        </div>
-        <div className="card-body">
-          <div className="mb-3">
-            <ul className="nav nav-tabs">
-              <li className="nav-item">
-                <a
-                  className={`nav-link ${
-                    activeTab === "Active" ? "active" : ""
-                  }`}
-                  aria-current="page"
-                  href="#"
-                  onClick={() => setActiveTab("Active")}
-                >
-                  Active
-                </a>
-              </li>
-              <li className="nav-item">
-                <a
-                  className={`nav-link ${
-                    activeTab === "Cancelled" ? "active" : ""
-                  }`}
-                  href="#"
-                  onClick={() => setActiveTab("Cancelled")}
-                >
-                  Cancelled
-                </a>
-              </li>
-            </ul>
-          </div>
+            </ActionButton>
+          </ButtonGroup>
+        </CardHeader>
+        <CardBody>
+          <NavTabs>
+            <NavItem>
+              <a
+                className={`nav-link ${activeTab === "Active" ? "active" : ""}`}
+                aria-current="page"
+                href="#"
+                onClick={() => setActiveTab("Active")}
+              >
+                Active
+              </a>
+            </NavItem>
+            <NavItem>
+              <a
+                className={`nav-link ${
+                  activeTab === "Cancelled" ? "active" : ""
+                }`}
+                href="#"
+                onClick={() => setActiveTab("Cancelled")}
+              >
+                Cancelled
+              </a>
+            </NavItem>
+          </NavTabs>
 
-          <div className="row mb-3 align-items-center">
-            <div className="col-md-3">
-              <select className="form-select">
-                <option>Month</option>
-                <option>Sep 2025</option>
-              </select>
-            </div>
-            <div className="col-md-3">
-              <select className="form-select">
-                <option>Employee</option>
-                <option>All</option>
-              </select>
-            </div>
-            <div className="col-md-3">
-              <select className="form-select">
-                <option>Department</option>
-                <option>All</option>
-              </select>
-            </div>
-            <div className="col-md-3 text-end">
-              <button className="btn btn-info">
-                <i className="fas fa-filter"></i> Employee Summary
-              </button>
-            </div>
-          </div>
+          <FilterRow>
+            <Select>
+              <option>Month</option>
+              <option>Sep 2025</option>
+            </Select>
+            <Select>
+              <option>Employee</option>
+              <option>All</option>
+            </Select>
+            <Select>
+              <option>Department</option>
+              <option>All</option>
+            </Select>
+            <FilterButton>
+              <i className="fas fa-filter"></i> Employee Summary
+            </FilterButton>
+          </FilterRow>
 
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <div>
-              <label className="me-2">
+          <DataTableControls>
+            <EntriesPerPage>
+              <label>
                 Show{" "}
-                <select className="form-select form-select-sm d-inline-block w-auto">
+                <select>
                   <option>10</option>
                   <option>25</option>
                   <option>50</option>
                 </select>{" "}
                 entries
               </label>
-            </div>
-            <div className="input-group w-auto">
-              <span className="input-group-text">Search:</span>
-              <input type="text" className="form-control form-control-sm" />
-            </div>
-          </div>
+            </EntriesPerPage>
+            <SearchInputGroup>
+              <span>Search:</span>
+              <input type="text" />
+            </SearchInputGroup>
+          </DataTableControls>
 
           <DataTable
             columns={columns}
@@ -368,9 +612,9 @@ const StaffAttendance = () => {
             customStyles={customStyles}
             className="table table-bordered"
           />
-        </div>
-      </div>
-    </div>
+        </CardBody>
+      </StyledCard>
+    </PageContainer>
   );
 };
 
